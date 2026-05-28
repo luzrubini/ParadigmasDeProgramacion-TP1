@@ -4,7 +4,7 @@ namespace PP_TP1
     public partial class form1 : Form
     {
         private List<Personaje> listaPersonajes = new();
-
+        private int _proximoID = 1;
 
         public form1()
         {
@@ -12,19 +12,32 @@ namespace PP_TP1
             cmbClase.DataSource = Enum.GetValues(typeof(ClasePersonaje));
             dtpFechaCreacion.Value = DateTime.Now;
             dtpFechaIngreso.Value = DateTime.Now;
+            LimpiarCampos();
+        }
+
+        private int ObtenerSiguienteID()
+        {
+            return _proximoID++;
+        }
+
+        private int ObtenerProximoID()
+        {
+            return _proximoID;
         }
 
         private void LimpiarCampos()
         {
-            txtID.Clear();
+            txtID.Text = ObtenerProximoID().ToString();
             txtNombre.Clear();
             cmbClase.SelectedIndex = 0;
-            numNivel.Value = 0;
+            numNivel.Value = 1;
             numMisiones.Value = 0;
             txtAntiguedad.Clear();
             txtMisionesRestantes.Clear();
             txtEdadIngreso.Clear();
             chkActivo.Checked = false;
+            dtpFechaCreacion.Value = DateTime.Now;
+            dtpFechaIngreso.Value = DateTime.Now;
         }
 
         private void ActualizarGrilla()
@@ -35,41 +48,30 @@ namespace PP_TP1
 
         private void btnAgregar_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtID.Text) || !int.TryParse(txtID.Text, out int id))
-            {
-                MessageBox.Show("Por favor ingresa un ID válido");
-                return;
-            }
-
             if (string.IsNullOrWhiteSpace(txtNombre.Text))
             {
                 MessageBox.Show("Por favor ingresa un nombre");
                 return;
             }
 
-            if (listaPersonajes.Any(p => p.ID == id))
-            {
-                MessageBox.Show("Ya existe un personaje con ese ID");
-                return;
-            }
+            int id = ObtenerSiguienteID();
 
-            Personaje p = new()
-            {
-                ID = id,
-                Nombre = txtNombre.Text,
-                Clase = (ClasePersonaje)(cmbClase.SelectedItem ?? ClasePersonaje.Guerrero),
-                Nivel = (int)numNivel.Value,
-                Activo = chkActivo.Checked,
-                MisionesCompletadas = (int)numMisiones.Value,
-                FechaCreacion = dtpFechaCreacion.Value,
-                FechaIngreso = dtpFechaIngreso.Value
-            };
+            Personaje p = new(
+                id,
+                txtNombre.Text,
+                (ClasePersonaje)(cmbClase.SelectedItem ?? ClasePersonaje.Guerrero),
+                (int)numNivel.Value,
+                dtpFechaCreacion.Value,
+                dtpFechaIngreso.Value,
+                chkActivo.Checked,
+                (int)numMisiones.Value
+            );
 
             listaPersonajes.Add(p);
             ActualizarGrilla();
-            MessageBox.Show("Personaje agregado correctamente");
+            MessageBox.Show($"Personaje agregado correctamente (ID: {id})");
             LimpiarCampos();
-            txtID.Focus();
+            txtNombre.Focus();
         }
 
         private void btnModificar_Click(object sender, EventArgs e)
@@ -84,9 +86,8 @@ namespace PP_TP1
             p.Clase = (ClasePersonaje)(cmbClase.SelectedItem ?? ClasePersonaje.Guerrero);
             p.Nivel = (int)numNivel.Value;
             p.Activo = chkActivo.Checked;
-            p.MisionesCompletadas = (int)numMisiones.Value;
-            p.FechaCreacion = dtpFechaCreacion.Value;
-            p.FechaIngreso = dtpFechaIngreso.Value;
+            p.ActualizarMisiones((int)numMisiones.Value);
+            p.ActualizarFechas(dtpFechaCreacion.Value, dtpFechaIngreso.Value);
 
             ActualizarGrilla();
             dgvPersonajes.Refresh();
@@ -95,16 +96,19 @@ namespace PP_TP1
             txtID.Focus();
         }
 
-        private void btnEliminar_Click(object sender, EventArgs e)
+        private void btnEliminar_Click(object sender,EventArgs e)
         {
             if (dgvPersonajes.CurrentRow?.DataBoundItem == null)
                 return;
 
-            Personaje p = (Personaje)dgvPersonajes.CurrentRow.DataBoundItem;
+            Personaje p =(Personaje)dgvPersonajes.CurrentRow.DataBoundItem;
+            MessageBox.Show($"Personaje eliminado:\n" +$"{p.ID} - {p.Nombre} - {p.Clase}");
             listaPersonajes.Remove(p);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+
             ActualizarGrilla();
             LimpiarCampos();
-            MessageBox.Show("Personaje eliminado");
         }
 
         private void dgvPersonajes_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -118,13 +122,20 @@ namespace PP_TP1
             txtNombre.Text = p.Nombre;
             cmbClase.SelectedItem = p.Clase;
             numNivel.Value = p.Nivel;
-            numMisiones.Value = p.MisionesCompletadas;
+            numMisiones.Value = p.ObtenerMisionesCompletadas();
             chkActivo.Checked = p.Activo;
-            dtpFechaCreacion.Value = p.FechaCreacion;
-            dtpFechaIngreso.Value = p.FechaIngreso;
+            dtpFechaCreacion.Value = p.ObtenerFechaCreacion();
+            dtpFechaIngreso.Value = p.ObtenerFechaIngreso();
             txtAntiguedad.Text = $"{p.Antiguedad("dias")} días";
             txtMisionesRestantes.Text = $"{p.MisionesRestantes()} misiones";
             txtEdadIngreso.Text = $"{p.EdadDeIngreso()} años";
+        }
+
+        private void btnLimpiar_Click(object sender, EventArgs e)
+        {
+            LimpiarCampos();
+            dgvPersonajes.ClearSelection();
+            txtNombre.Focus();
         }
     }
 }

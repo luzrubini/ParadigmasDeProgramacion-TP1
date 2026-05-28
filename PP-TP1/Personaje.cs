@@ -1,8 +1,5 @@
 ﻿namespace PP_TP1
 {
-    // TODO: Consultar ¿Antiguedad se calcula desde ingreso o creación?
-    // ¿Las fechas de creacion e ingreso pueden ser cualquier valor o solo hoy?
-
     public enum ClasePersonaje
     {
         Guerrero,
@@ -16,22 +13,25 @@
     public class Personaje
     {
         private const int TOTAL_MISIONES = 100;
+        private DateTime _fechaCreacion;
+        private DateTime _fechaIngreso;
+        private int _misionesCompletadas;
 
         public int ID { get; set; }
         public string Nombre { get; set; }
         public ClasePersonaje Clase { get; set; }
         public int Nivel { get; set; }
-        public DateTime FechaCreacion { get; set; }
-        public DateTime FechaIngreso { get; set; }
+        public DateTime FechaCreacion { set { _fechaCreacion = value; } }
+        public DateTime FechaIngreso { set { _fechaIngreso = value; } }
         public bool Activo { get; set; }
-        public int MisionesCompletadas { get; set; }
+        public int MisionesCompletadas { set { _misionesCompletadas = value; } }
 
         public int Edad
         {
             get
             {
-                int edad = DateTime.Now.Year - FechaCreacion.Year;
-                if (DateTime.Now < FechaCreacion.AddYears(edad))
+                int edad = DateTime.Now.Year - _fechaCreacion.Year;
+                if (DateTime.Now < _fechaCreacion.AddYears(edad))
                     edad--;
                 return edad;
             }
@@ -43,10 +43,10 @@
             Nombre = " ";
             Clase = ClasePersonaje.Guerrero;
             Nivel = 1;
-            FechaCreacion = DateTime.Now;
-            FechaIngreso = DateTime.Now;
+            _fechaCreacion = DateTime.Now;
+            _fechaIngreso = DateTime.Now;
             Activo = true;
-            MisionesCompletadas = 0;
+            _misionesCompletadas = 0;
         }
 
         public Personaje(int id, string nombre, ClasePersonaje clase, int nivel,
@@ -56,21 +56,36 @@
             Nombre = nombre;
             Clase = clase;
             Nivel = nivel;
-            FechaCreacion = fechaCreacion;
-            FechaIngreso = fechaIngreso;
+            _fechaCreacion = fechaCreacion;
+            _fechaIngreso = fechaIngreso;
             Activo = activo;
-            MisionesCompletadas = misionesCompletadas;
+            _misionesCompletadas = misionesCompletadas;
         }
+
+        public void ActualizarMisiones(int misionesCompletadas)
+        {
+            _misionesCompletadas = misionesCompletadas;
+        }
+
+        public void ActualizarFechas(DateTime fechaCreacion, DateTime fechaIngreso)
+        {
+            _fechaCreacion = fechaCreacion;
+            _fechaIngreso = fechaIngreso;
+        }
+
+        public DateTime ObtenerFechaCreacion() => _fechaCreacion;
+        public DateTime ObtenerFechaIngreso() => _fechaIngreso;
+        public int ObtenerMisionesCompletadas() => _misionesCompletadas;
 
         public int Antiguedad(string unidad)
         {
             DateTime hoy = DateTime.Now;
-            int años = hoy.Year - FechaIngreso.Year;
-            if (hoy < FechaIngreso.AddYears(años))
+            int años = hoy.Year - _fechaIngreso.Year;
+            if (hoy < _fechaIngreso.AddYears(años))
                 años--;
 
-            int meses = años * 12 + hoy.Month - FechaIngreso.Month;
-            int dias = (hoy - FechaIngreso).Days;
+            int meses = años * 12 + hoy.Month - _fechaIngreso.Month;
+            int dias = (hoy - _fechaIngreso).Days;
 
             return unidad.ToLower() switch
             {
@@ -81,19 +96,19 @@
             };
         }
 
-        public int MisionesRestantes() => TOTAL_MISIONES - MisionesCompletadas;
+        public int MisionesRestantes() => TOTAL_MISIONES - _misionesCompletadas;
 
         public int EdadDeIngreso()
         {
-            int edad = FechaIngreso.Year - FechaCreacion.Year;
-            if (FechaIngreso < FechaCreacion.AddYears(edad))
+            int edad = DateTime.Now.Year - _fechaCreacion.Year;
+            if (DateTime.Now < _fechaCreacion.AddYears(edad))
                 edad--;
             return Math.Max(edad, 0);
         }
-
         ~Personaje()
         {
-            Console.WriteLine($"Personaje eliminado: {ID} - {Nombre} - {Clase}");
+            Console.WriteLine($"Finalizador ejecutado: {ID}");
         }
+
     }
 }

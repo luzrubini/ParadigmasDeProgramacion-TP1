@@ -63,9 +63,9 @@ namespace PP_TP1.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap leaves {
+        internal static System.Drawing.Bitmap _40d4155b_0709_403b_8cdc_f6f36b2e775d {
             get {
-                object obj = ResourceManager.GetObject("leaves", resourceCulture);
+                object obj = ResourceManager.GetObject("40d4155b-0709-403b-8cdc-f6f36b2e775d", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -73,9 +73,9 @@ namespace PP_TP1.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap leaves1 {
+        internal static System.Drawing.Bitmap leaves {
             get {
-                object obj = ResourceManager.GetObject("leaves1", resourceCulture);
+                object obj = ResourceManager.GetObject("leaves", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
